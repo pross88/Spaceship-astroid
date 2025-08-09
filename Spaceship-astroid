@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spaceship Asteroids</title>
+<style>
+  body { margin: 0; background: black; overflow: hidden; }
+  canvas { display: block; margin: auto; background: #000; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;class Ship { constructor() { this.x = canvas.width / 2; this.y = canvas.height / 2; this.angle = 0; this.speed = 0; this.size = 20; } draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle); ctx.beginPath(); ctx.moveTo(this.size, 0); ctx.lineTo(-this.size, this.size / 2); ctx.lineTo(-this.size, -this.size / 2); ctx.closePath(); ctx.strokeStyle = 'white'; ctx.stroke(); ctx.restore(); } update() { this.x += Math.cos(this.angle) * this.speed; this.y += Math.sin(this.angle) * this.speed; if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0; if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0; } }
+
+class Bullet { constructor(x, y, angle) { this.x = x; this.y = y; this.angle = angle; this.speed = 5; this.radius = 2; } draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = 'white'; ctx.fill(); } update() { this.x += Math.cos(this.angle) * this.speed; this.y += Math.sin(this.angle) * this.speed; } }
+
+class Asteroid { constructor(x, y, size) { this.x = x; this.y = y; this.size = size; this.speedX = (Math.random() - 0.5) * 2; this.speedY = (Math.random() - 0.5) * 2; } draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.strokeStyle = 'white'; ctx.stroke(); } update() { this.x += this.speedX; this.y += this.speedY; if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0; if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0; } }
+
+const ship = new Ship(); const bullets = []; const asteroids = []; for (let i = 0; i < 5; i++) { asteroids.push(new Asteroid(Math.random() * canvas.width, Math.random() * canvas.height, 40)); }
+
+let keys = {}; window.addEventListener('keydown', e => keys[e.code] = true); window.addEventListener('keyup', e => keys[e.code] = false);
+
+function gameLoop() { ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+// Ship controls if (keys['ArrowUp']) ship.speed = 3; else ship.speed = 0; if (keys['ArrowLeft']) ship.angle -= 0.05; if (keys['ArrowRight']) ship.angle += 0.05; if (keys['Space']) { if (bullets.length < 10) { bullets.push(new Bullet(ship.x, ship.y, ship.angle)); } }
+
+ship.update(); ship.draw();
+
+// Bullets for (let i = 0; i < bullets.length; i++) { bullets[i].update(); bullets[i].draw(); // Remove bullets off screen if (bullets[i].x < 0 || bullets[i].x > canvas.width || bullets[i].y < 0 || bullets[i].y > canvas.height) { bullets.splice(i, 1); i--; } }
+
+// Asteroids for (let a = 0; a < asteroids.length; a++) { asteroids[a].update(); asteroids[a].draw(); // Check collisions with bullets for (let b = 0; b < bullets.length; b++) { const dx = bullets[b].x - asteroids[a].x; const dy = bullets[b].y - asteroids[a].y; const dist = Math.sqrt(dx * dx + dy * dy); if (dist < asteroids[a].size) { asteroids.splice(a, 1); bullets.splice(b, 1); a--; break; } } }
+
+requestAnimationFrame(gameLoop); }
+
+gameLoop(); </script>
+
+</body>
+</html>
